@@ -6,3 +6,6 @@
 /app/src/main/jniLibs
 
 /.zed
+
+/keystore.jks
+/.env

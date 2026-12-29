@@ -3,18 +3,54 @@ if [[ "$PWD" == */scripts ]]; then
   cd ../
 fi
 
+app_name_placeholder="__APPLICATION_NAME__"
 if [ "$1" = "release" ]; then
+  app_name="Tet Launcher"
+
+  # clean
+  rm -rf app/build/outputs/apk/release
+  mkdir app/build/outputs/apk/release
+
+  # set app name
+  sed -i "s/$app_name_placeholder/$app_name/" ./app/src/main/AndroidManifest.xml
+
+  # build
   cargo ndk -t x86_64 -o app/src/main/jniLibs build --release
   ./gradlew assemble
+
+  # set app name in manifest back to placeholder
+  sed -i "s/$app_name/$app_name_placeholder/" ./app/src/main/AndroidManifest.xml
 else
+  app_name="DEBUG Tet Launcher"
+
+  rm -rf app/build/outputs/apk/debug
+  mkdir app/build/outputs/apk/debug
+
+  sed -i "s/$app_name_placeholder/$app_name/" ./app/src/main/AndroidManifest.xml
+
   cargo ndk -t x86_64 -o app/src/main/jniLibs build
   ./gradlew assembleDebug
+
+  sed -i "s/$app_name/$app_name_placeholder/" ./app/src/main/AndroidManifest.xml
 fi
 
 echo "Finished building"
 
 echo "Stopping launcher"
-adb shell am force-stop com.tet.launcher
+if [ "$1" = "release" ]; then
+  adb shell am force-stop com.tet.launcher
+else
+  adb shell am force-stop com.tet.launcher.debug
+fi
 
 echo "Uploading APK"
-adb install -r app/build/outputs/apk/debug/app-debug.apk
+if [ "$1" = "release" ]; then
+  source .env
+
+  apksigner sign -in ./app/build/outputs/apk/release/app-release-unsigned.apk -out ./app/build/outputs/apk/release/app-release-signed.apk --ks ./keystore.jks --ks-pass env:KEYSTORE_PASSWORD
+  apksigner verify -v -v4-signature-file ./app/build/outputs/apk/release/app-release-signed.apk.idsig ./app/build/outputs/apk/release/app-release-signed.apk
+
+  adb install -r app/build/outputs/apk/release/app-release-signed.apk
+else
+  adb install -r app/build/outputs/apk/debug/app-debug.apk
+fi

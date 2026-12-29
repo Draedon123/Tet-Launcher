@@ -2,7 +2,7 @@
 <!DOCTYPE xml>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
   <application
-    android:label="Tet Launcher"
+    android:label="__APPLICATION_NAME__"
     android:allowBackup="false"
     android:enableOnBackInvokedCallback="true"
     android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
