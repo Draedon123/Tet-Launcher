@@ -1,0 +1,59 @@
+plugins {
+  id "com.android.application"
+}
+
+android {
+  namespace "com.tet.launcher"
+  compileSdk 36
+
+  defaultConfig {
+    applicationId "com.tet.launcher"
+
+    minSdk 26
+    targetSdk 35
+
+    versionCode 1
+    versionName "0.1.0"
+  }
+
+  compileOptions {
+    sourceCompatibility JavaVersion.VERSION_17
+    targetCompatibility JavaVersion.VERSION_17
+  }
+
+  sourceSets {
+    main {
+      java.srcDirs += icedAndroidJava()
+    }
+  }
+}
+
+def icedAndroidJava() {
+  def metadata = providers.exec {
+    commandLine(
+      "cargo",
+      "metadata",
+      "--format-version",
+      "1",
+      "--manifest-path",
+      "${rootDir}/Cargo.toml"
+    )
+  }.standardOutput.asText.get()
+
+  def crate = new groovy.json.JsonSlurper()
+    .parseText(metadata)
+    .packages
+    .find { it.name == "iced_android" }
+
+    if (crate == null) {
+      throw new GradleException(
+        "Could not find iced_android in Cargo metadata"
+      )
+    }
+
+    return new File(crate.manifest_path)
+      .parentFile
+      .toPath()
+      .resolve("java")
+      .toString()
+}

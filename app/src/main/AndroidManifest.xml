@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <application
+    android:label="Tet Launcher"
+    android:allowBackup="false"
+    android:enableOnBackInvokedCallback="true"
+    android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
+  >
+    <activity
+      android:name="io.github.santuzius.icedandroid.IcedActivity"
+      android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|density|keyboard|keyboardHidden|navigation|uiMode|locale|layoutDirection|fontScale"
+      android:windowSoftInputMode="adjustResize|stateHidden"
+      android:exported="true"
+    >
+      <meta-data
+        android:name="android.app.lib_name"
+        android:value="tet_launcher"
+      />
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.HOME" />
+        <category android:name="android.intent.category.DEFAULT" />
+      </intent-filter>
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN" />
+        <category android:name="android.intent.category.LAUNCHER" />
+      </intent-filter>
+    </activity>
+  </application>
+</manifest>

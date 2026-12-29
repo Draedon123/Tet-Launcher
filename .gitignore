@@ -1,0 +1,7 @@
+/target
+
+/.gradle
+/app/build
+/build
+
+/.zed

@@ -1,0 +1,24 @@
+[package]
+name = "tet-launcher"
+version = "0.1.0"
+edition = "2024"
+
+[lib]
+crate-type = ["cdylib"]
+
+[profile.release]
+codegen-units = 1
+lto = true
+
+[dependencies]
+iced = { git = "https://github.com/Santuzius/iced", tag = "iced_android-v0.1.2", features = [
+  "x11",
+] }
+iced_android = { git = "https://github.com/Santuzius/iced_android", tag = "v0.1.2", features = [
+  "emoji",
+] }
+
+[patch.crates-io]
+android-activity = { git = "https://github.com/Santuzius/android-activity", tag = "iced_android-v0.1.2" }
+iced = { git = "https://github.com/Santuzius/iced", tag = "iced_android-v0.1.2" }
+iced_core = { git = "https://github.com/Santuzius/iced", tag = "iced_android-v0.1.2" }
