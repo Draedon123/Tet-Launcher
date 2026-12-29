@@ -11,14 +11,14 @@ codegen-units = 1
 lto = true
 
 [dependencies]
-iced = { git = "https://github.com/Santuzius/iced", tag = "iced_android-v0.1.2", features = [
+iced = { git = "https://github.com/Draedon123/iced", branch = "android-patches", features = [
   "x11",
 ] }
-iced_android = { git = "https://github.com/Santuzius/iced_android", tag = "v0.1.2", features = [
+iced_android = { git = "https://github.com/Draedon123/iced_android", branch = "android-patches", features = [
   "emoji",
 ] }
 
 [patch.crates-io]
 android-activity = { git = "https://github.com/Santuzius/android-activity", tag = "iced_android-v0.1.2" }
-iced = { git = "https://github.com/Santuzius/iced", tag = "iced_android-v0.1.2" }
-iced_core = { git = "https://github.com/Santuzius/iced", tag = "iced_android-v0.1.2" }
+iced = { git = "https://github.com/Draedon123/iced", branch = "android-patches" }
+iced_core = { git = "https://github.com/Draedon123/iced", branch = "android-patches" }
