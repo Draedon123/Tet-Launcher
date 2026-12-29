@@ -1,3 +1,3 @@
 #!/bin/sh
 
-emulator -avd default -no-metrics -gpu software
+emulator -avd default -no-metrics -gpu host

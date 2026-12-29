@@ -9,14 +9,21 @@ crate-type = ["cdylib"]
 [profile.release]
 codegen-units = 1
 lto = true
+strip = true
+opt-level = 3
+panic = "abort"
+debug = false
+
+[profile.dev.package."*"]
+opt-level = 3
+debug = false
+strip = true
 
 [dependencies]
 iced = { git = "https://github.com/Draedon123/iced", branch = "android-patches", features = [
   "x11",
 ] }
-iced_android = { git = "https://github.com/Draedon123/iced_android", branch = "android-patches", features = [
-  "emoji",
-] }
+iced_android = { git = "https://github.com/Draedon123/iced_android", branch = "android-patches" }
 
 [patch.crates-io]
 android-activity = { git = "https://github.com/Santuzius/android-activity", tag = "iced_android-v0.1.2" }

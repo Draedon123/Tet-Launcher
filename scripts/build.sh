@@ -62,5 +62,5 @@ if [ "$1" = "release" ]; then
   adb install -r $build_dir/$apk_name
 
 else
-  adb install -r app/build/outputs/apk/debug/app-debug.apk
+  adb install --incremental -r app/build/outputs/apk/debug/app-debug.apk
 fi
