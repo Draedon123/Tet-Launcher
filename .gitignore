@@ -3,5 +3,6 @@
 /.gradle
 /app/build
 /build
+/app/src/main/jniLibs
 
 /.zed
