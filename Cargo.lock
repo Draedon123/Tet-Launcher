@@ -2874,6 +2874,7 @@ dependencies = [
  "android_logger",
  "iced",
  "iced_android",
+ "jni 0.22.5",
  "log",
 ]
 

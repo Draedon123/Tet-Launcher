@@ -1,6 +1,7 @@
+mod android;
 mod app;
 
-pub use app::App;
+use app::App;
 use iced::window;
 
 #[cfg(target_os = "android")]
@@ -11,13 +12,14 @@ fn android_main(app: iced_android::AndroidApp) {
   );
 
   log::info!("Tet Launcher starting");
+  let app_clone = app.clone();
 
   iced_android::init(app);
-  let _ = run();
+  let _ = run(app_clone);
 }
 
-pub fn run() -> iced::Result {
-  let mut app = iced::application(App::new, App::update, App::view)
+pub fn run(app: iced_android::AndroidApp) -> iced::Result {
+  let mut app = iced::application(move || App::new(&app), App::update, App::view)
     .default_font(iced_android::DEFAULT_FONT)
     .window(window::Settings {
       transparent: true,

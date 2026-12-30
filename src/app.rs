@@ -3,9 +3,11 @@ use iced::{
   widget::{button, column, text},
 };
 
-#[derive(Default)]
+use crate::android::get_installed_apps;
+
 pub struct App {
   counter: i32,
+  app: iced_android::AndroidApp,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -15,8 +17,17 @@ pub enum Message {
 }
 
 impl App {
-  pub fn new() -> Self {
-    Self { counter: 0 }
+  pub fn new(app: &iced_android::AndroidApp) -> Self {
+    let apps = get_installed_apps(app).expect("[Tet Launcher] Error");
+
+    apps
+      .iter()
+      .for_each(|app| log::info!("[Tet Launcher]: Found app: {app:?}"));
+
+    Self {
+      counter: 0,
+      app: app.clone(),
+    }
   }
 
   pub fn view(&self) -> impl Into<Element<'_, Message>> {
