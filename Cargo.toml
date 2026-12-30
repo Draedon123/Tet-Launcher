@@ -16,8 +16,6 @@ debug = false
 
 [profile.dev.package."*"]
 opt-level = 3
-# debug = false
-# strip = true
 
 [dependencies]
 android_logger = "0.15.1"

@@ -1199,7 +1199,7 @@ dependencies = [
 [[package]]
 name = "iced_android"
 version = "0.1.2"
-source = "git+https://github.com/Draedon123/iced_android?branch=android-patches#1506c8bc0fa03352bd8d7f41adac65195a6e39d6"
+source = "git+https://github.com/Draedon123/iced_android?branch=android-patches#77d14315e391bc69ee2513a3202b0c2f94272419"
 dependencies = [
  "iced_core",
  "iced_futures",

@@ -5,7 +5,7 @@
     android:label="__APPLICATION_NAME__"
     android:allowBackup="false"
     android:enableOnBackInvokedCallback="true"
-    android:theme="@android:style/Theme.Translucent.NoTitleBar.Fullscreen"
+    android:theme="@style/AppTheme"
   >
     <activity
       android:name="io.github.santuzius.icedandroid.IcedActivity"

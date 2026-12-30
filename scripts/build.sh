@@ -9,7 +9,7 @@ if [ "$1" = "release" ]; then
 
   # clean
   rm -rf app/build/outputs/apk/release
-  mkdir app/build/outputs/apk/release
+  mkdir -p app/build/outputs/apk/release
 
   # set app name
   sed -i "s/$app_name_placeholder/$app_name/" ./app/src/main/AndroidManifest.xml
@@ -17,7 +17,7 @@ if [ "$1" = "release" ]; then
   # build
   cargo ndk -t x86_64 -o app/src/main/jniLibs build --release
   cargo ndk -t arm64-v8a -o app/src/main/jniLibs build --release
-  ./gradlew assemble
+  ./gradlew clean assemble
 
   # set app name in manifest back to placeholder
   sed -i "s/$app_name/$app_name_placeholder/" ./app/src/main/AndroidManifest.xml
@@ -25,13 +25,13 @@ else
   app_name="DEBUG Tet Launcher"
 
   rm -rf app/build/outputs/apk/debug
-  mkdir app/build/outputs/apk/debug
+  mkdir -p app/build/outputs/apk/debug
 
   sed -i "s/$app_name_placeholder/$app_name/" ./app/src/main/AndroidManifest.xml
 
   cargo ndk -t x86_64 -o app/src/main/jniLibs build
   cargo ndk -t arm64-v8a -o app/src/main/jniLibs build
-  ./gradlew assembleDebug
+  ./gradlew clean assembleDebug
 
   sed -i "s/$app_name/$app_name_placeholder/" ./app/src/main/AndroidManifest.xml
 fi
