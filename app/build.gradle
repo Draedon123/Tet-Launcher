@@ -2,9 +2,16 @@ plugins {
   id "com.android.application"
 }
 
+dependencies {
+  // // Source: https://mvnrepository.com/artifact/androidx.core/core
+  // implementation("androidx.core:core:1.20.0")
+  // Source: https://mvnrepository.com/artifact/androidx.appcompat/appcompat
+  implementation("androidx.appcompat:appcompat:1.8.0")
+}
+
 android {
   namespace "com.tet.launcher"
-  compileSdk 36
+  compileSdk 37
 
   defaultConfig {
     applicationId "com.tet.launcher"

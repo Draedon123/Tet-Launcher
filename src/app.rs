@@ -1,4 +1,7 @@
-use iced::widget::{Column, button, column, text};
+use iced::{
+  Element,
+  widget::{button, column, text},
+};
 
 #[derive(Default)]
 pub struct App {
@@ -16,7 +19,7 @@ impl App {
     Self { counter: 0 }
   }
 
-  pub fn view(&self) -> Column<'_, Message> {
+  pub fn view(&self) -> impl Into<Element<'_, Message>> {
     column![
       button("+").on_press(Message::Increment),
       text(self.counter).size(50),
