@@ -3,11 +3,7 @@ use jni::{
   objects::{JObject, JString, JValue},
 };
 
-#[derive(Debug, Clone)]
-pub struct InstalledApp {
-  pub label: String,
-  pub package_name: String,
-}
+use crate::installed_app::InstalledApp;
 
 pub fn get_installed_apps(
   android_app: &iced_android::AndroidApp,

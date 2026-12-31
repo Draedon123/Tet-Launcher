@@ -1,51 +1,21 @@
-use iced::{
-  Element,
-  widget::{button, column, text},
-};
+use iced::Element;
 
-use crate::android::get_installed_apps;
+use crate::{app_list::AppList, installed_app::Message};
 
 pub struct App {
-  counter: i32,
-  app: iced_android::AndroidApp,
-}
-
-#[derive(Debug, Clone, Copy)]
-pub enum Message {
-  Increment,
-  Decrement,
+  app_list: AppList,
 }
 
 impl App {
   pub fn new(app: &iced_android::AndroidApp) -> Self {
-    let apps = get_installed_apps(app).expect("[Tet Launcher] Error");
+    let app_list = AppList::new(app);
 
-    apps
-      .iter()
-      .for_each(|app| log::info!("[Tet Launcher]: Found app: {app:?}"));
-
-    Self {
-      counter: 0,
-      app: app.clone(),
-    }
+    Self { app_list }
   }
 
   pub fn view(&self) -> impl Into<Element<'_, Message>> {
-    column![
-      button("+").on_press(Message::Increment),
-      text(self.counter).size(50),
-      button("-").on_press(Message::Decrement),
-    ]
+    self.app_list.view()
   }
 
-  pub fn update(&mut self, message: Message) {
-    match message {
-      Message::Increment => {
-        self.counter += 1;
-      }
-      Message::Decrement => {
-        self.counter -= 1;
-      }
-    }
-  }
+  pub fn update(&mut self, _message: Message) {}
 }

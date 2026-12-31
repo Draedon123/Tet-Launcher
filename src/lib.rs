@@ -1,5 +1,7 @@
 mod android;
 mod app;
+mod app_list;
+mod installed_app;
 
 use app::App;
 use iced::window;
