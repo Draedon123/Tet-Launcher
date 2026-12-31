@@ -5,7 +5,7 @@ use jni::{
   strings::JNIString,
 };
 
-use crate::android::common::run_on_main_thread;
+use crate::{android::common::run_on_main_thread, log_info};
 
 pub fn launch_app(android_app: &AndroidApp, package_name: &str) {
   run_on_main_thread(android_app, |env| {
@@ -19,10 +19,11 @@ fn _launch_app(
   env: &mut Env,
   package_name: &str,
 ) -> jni::errors::Result<()> {
+  log_info!("Launching app: {}", package_name);
+
   let activity =
     unsafe { JObject::from_raw(env, android_app.activity_as_ptr() as jni::sys::jobject) };
 
-  log::info!("[Tet Launcher] getting pm");
   let package_manager = env
     .call_method(
       &activity,
@@ -32,12 +33,9 @@ fn _launch_app(
     )?
     .into_object()?;
 
-  log::info!("[Tet Launcher] getting name 1");
   let package_name = JString::from_jni_str(env, JNIString::new(package_name))?;
-  log::info!("[Tet Launcher] getting name 2");
   let package_name = JValue::Object(&JObject::from(package_name));
 
-  log::info!("[Tet Launcher] getting intent");
   let intent = env
     .call_method(
       &package_manager,
@@ -47,7 +45,6 @@ fn _launch_app(
     )?
     .into_object()?;
 
-  log::info!("[Tet Launcher] starting");
   env.call_method(
     &activity,
     jni_str!("startActivity"),

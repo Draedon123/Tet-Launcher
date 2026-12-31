@@ -1,6 +1,9 @@
 use iced::Element;
 
-use crate::app_list::{AppList, AppListMessage};
+use crate::{
+  app_list::{AppList, AppListMessage},
+  log_info,
+};
 
 pub struct App {
   app_list: AppList,
@@ -8,6 +11,8 @@ pub struct App {
 
 impl App {
   pub fn new(app: &iced_android::AndroidApp) -> Self {
+    log_info!("Creating App");
+
     let app_list = AppList::new(app);
 
     Self { app_list }

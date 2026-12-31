@@ -2,6 +2,7 @@ mod android;
 mod app;
 mod app_list;
 mod installed_app;
+mod tet_log;
 
 use app::App;
 use iced::window;
@@ -13,9 +14,10 @@ fn android_main(app: iced_android::AndroidApp) {
     android_logger::Config::default().with_max_level(log::LevelFilter::Trace),
   );
 
-  log::info!("Tet Launcher starting");
+  log_info!("Logger initialised");
   let app_clone = app.clone();
 
+  log_info!("Initialising");
   iced_android::init(app);
   let _ = run(app_clone);
 }

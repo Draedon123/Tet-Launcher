@@ -6,6 +6,7 @@ use iced::{
 use crate::{
   android::get_installed_apps,
   installed_app::{InstalledApp, InstalledAppMessage},
+  log_info,
 };
 
 pub struct AppList {
@@ -19,6 +20,7 @@ pub enum AppListMessage {
 
 impl AppList {
   pub fn new(app: &iced_android::AndroidApp) -> Self {
+    log_info!("Creating AppList");
     let mut apps = get_installed_apps(app);
 
     apps.sort_by(|a, b| a.label.cmp(&b.label));

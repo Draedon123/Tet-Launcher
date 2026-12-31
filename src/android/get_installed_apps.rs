@@ -4,7 +4,7 @@ use jni::{
   objects::{JObject, JString},
 };
 
-use crate::{android::common::run_on_main_thread, installed_app::InstalledApp};
+use crate::{android::common::run_on_main_thread, installed_app::InstalledApp, log_info};
 
 pub fn get_installed_apps(android_app: &AndroidApp) -> Vec<InstalledApp> {
   run_on_main_thread(android_app, |env| _get_installed_apps(android_app, env)).unwrap()
@@ -15,6 +15,8 @@ fn _get_installed_apps(
   android_app: &AndroidApp,
   env: &mut Env,
 ) -> jni::errors::Result<Vec<InstalledApp>> {
+  log_info!("Fetching installed apps");
+
   let activity =
     unsafe { JObject::from_raw(env, android_app.activity_as_ptr() as jni::sys::jobject) };
 
@@ -64,6 +66,9 @@ fn _get_installed_apps(
   let num_apps = env
     .call_method(&apps_java, jni_str!("size"), jni_sig!(() -> jint), &[])?
     .into_int()?;
+
+  log_info!("Found {} launchable apps", num_apps);
+
   let mut apps_rust = Vec::<InstalledApp>::with_capacity(num_apps as usize);
 
   for i in 0..num_apps {
@@ -111,6 +116,8 @@ fn _get_installed_apps(
       )?
       .into_object()?;
     let package_name = JString::cast_local(env, package_name)?.try_to_string(env)?;
+
+    log_info!("Found launchable app: {} ({})", label, package_name);
 
     apps_rust.push(InstalledApp::new(android_app.clone(), label, package_name));
   }
