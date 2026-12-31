@@ -217,18 +217,19 @@ fn _get_installed_apps(
       ],
     )?;
 
-    let mut packed_argb = Vec::<i32>::with_capacity(num_pixels);
+    let mut packed_argb = vec![0i32; num_pixels];
     pixels_array.get_region(env, 0, &mut packed_argb)?;
 
     let rgba = packed_argb
       .iter()
       .flat_map(|int| {
-        let [a, r, g, b] = int.to_le_bytes();
+        let [a, r, g, b] = int.to_be_bytes();
 
         [r, g, b, a]
       })
       .collect::<Vec<_>>();
 
+    assert_eq!(rgba.len(), 4 * num_pixels);
     let icon = image::Handle::from_rgba(width as u32, height as u32, rgba);
 
     apps_rust.push(InstalledApp::new(

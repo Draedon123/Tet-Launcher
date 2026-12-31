@@ -34,6 +34,7 @@ impl AppList {
         .view()
         .map(|message| AppListMessage::InstalledApp(app.package_name.clone(), message))
     })))
+    .spacing(10)
     .into()
   }
 

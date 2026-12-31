@@ -1,6 +1,10 @@
 use iced::{
-  Element,
-  widget::{button, image, text},
+  Element, alignment,
+  widget::{
+    Image, button,
+    image::{self, Handle},
+    row, text,
+  },
 };
 use iced_android::AndroidApp;
 
@@ -10,7 +14,7 @@ use crate::android::launch_app;
 pub struct InstalledApp {
   pub label: String,
   pub package_name: String,
-  pub icon: image::Handle,
+  pub icon: Handle,
 
   app: AndroidApp,
 }
@@ -31,9 +35,14 @@ impl InstalledApp {
   }
 
   pub fn view(&self) -> Element<'_, InstalledAppMessage> {
-    button(text(&self.label).size(50).line_height(1.5))
-      .on_press(InstalledAppMessage::Launch)
-      .into()
+    row![
+      Image::new(self.icon.clone()).width(50).height(50),
+      button(text(&self.label).size(50).line_height(1.5)).on_press(InstalledAppMessage::Launch)
+    ]
+    .align_y(alignment::Vertical::Center)
+    .spacing(10)
+    .padding(10)
+    .into()
   }
 
   pub fn update(&self, message: InstalledAppMessage) {
