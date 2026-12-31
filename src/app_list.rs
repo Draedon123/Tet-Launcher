@@ -23,7 +23,7 @@ impl AppList {
     log_info!("Creating AppList");
     let mut apps = get_installed_apps(app);
 
-    apps.sort_by(|a, b| a.label.cmp(&b.label));
+    apps.sort_by(|a, b| a.label.to_lowercase().cmp(&b.label.to_lowercase()));
 
     Self { apps }
   }
