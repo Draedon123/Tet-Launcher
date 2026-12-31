@@ -51,14 +51,9 @@ impl App {
       native_window.height()
     );
 
-    container(
-      container(self.app_list.view())
-        .width(window.width)
-        .height(window.height)
-        .style(container::bordered_box),
-    )
-    .center(Length::Fill)
-    .into()
+    container(container(self.app_list.view()).height(window.height + window.y))
+      .align_bottom(Length::Fill)
+      .into()
   }
 
   pub fn update(&mut self, message: AppListMessage) {
