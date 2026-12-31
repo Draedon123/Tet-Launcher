@@ -1,6 +1,6 @@
 use iced::{
   Element,
-  widget::{button, text},
+  widget::{button, image, text},
 };
 use iced_android::AndroidApp;
 
@@ -10,6 +10,7 @@ use crate::android::launch_app;
 pub struct InstalledApp {
   pub label: String,
   pub package_name: String,
+  pub icon: image::Handle,
 
   app: AndroidApp,
 }
@@ -20,11 +21,12 @@ pub enum InstalledAppMessage {
 }
 
 impl InstalledApp {
-  pub fn new(app: AndroidApp, label: String, package_name: String) -> Self {
+  pub fn new(app: AndroidApp, label: String, package_name: String, icon: image::Handle) -> Self {
     Self {
       label,
       package_name,
       app,
+      icon,
     }
   }
 

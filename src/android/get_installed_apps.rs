@@ -1,13 +1,22 @@
+use iced::widget::image;
 use iced_android::AndroidApp;
 use jni::{
   Env, JValue, jni_sig, jni_str,
-  objects::{JObject, JString},
+  objects::{JIntArray, JObject, JString},
 };
 
-use crate::{android::common::run_on_main_thread, installed_app::InstalledApp, log_info};
+use crate::{
+  android::common::run_on_main_thread, installed_app::InstalledApp, log_error, log_info,
+};
 
 pub fn get_installed_apps(android_app: &AndroidApp) -> Vec<InstalledApp> {
-  run_on_main_thread(android_app, |env| _get_installed_apps(android_app, env)).unwrap()
+  run_on_main_thread(android_app, |env| _get_installed_apps(android_app, env)).unwrap_or_else(
+    |error| {
+      log_error!("Error while fetching installed apps: {error}");
+
+      Vec::new()
+    },
+  )
 }
 
 // TODO: rewrite in Java
@@ -117,9 +126,117 @@ fn _get_installed_apps(
       .into_object()?;
     let package_name = JString::cast_local(env, package_name)?.try_to_string(env)?;
 
-    log_info!("Found launchable app: {} ({})", label, package_name);
+    let icon = env
+      .call_method(
+        &activity_info,
+        jni_str!("loadIcon"),
+        jni_sig!((android.content.pm.PackageManager) -> android.graphics.drawable.Drawable),
+        &[JValue::Object(&package_manager)],
+      )?
+      .into_object()?;
 
-    apps_rust.push(InstalledApp::new(android_app.clone(), label, package_name));
+    let width = env
+      .call_method(
+        &icon,
+        jni_str!("getIntrinsicWidth"),
+        jni_sig!(() -> jint),
+        &[],
+      )?
+      .into_int()?;
+
+    let height = env
+      .call_method(
+        &icon,
+        jni_str!("getIntrinsicHeight"),
+        jni_sig!(() -> jint),
+        &[],
+      )?
+      .into_int()?;
+
+    let bitmap_config = env
+      .get_static_field(
+        jni_str!("android.graphics.Bitmap$Config"),
+        jni_str!("ARGB_8888"),
+        jni_sig!(android.graphics.Bitmap::Config),
+      )?
+      .into_object()?;
+
+    let bitmap = env
+      .call_static_method(
+        jni_str!("android.graphics.Bitmap"),
+        jni_str!("createBitmap"),
+        jni_sig!((jint, jint, android.graphics.Bitmap::Config) -> android.graphics.Bitmap),
+        &[
+          JValue::Int(width),
+          JValue::Int(height),
+          JValue::Object(&bitmap_config),
+        ],
+      )?
+      .into_object()?;
+
+    let canvas = env.new_object(
+      jni_str!("android.graphics.Canvas"),
+      jni_sig!((android.graphics.Bitmap) -> void),
+      &[JValue::Object(&bitmap)],
+    )?;
+
+    env.call_method(
+      &icon,
+      jni_str!("setBounds"),
+      jni_sig!((jint, jint, jint, jint) -> void),
+      &[
+        JValue::Int(0),
+        JValue::Int(0),
+        JValue::Int(width),
+        JValue::Int(height),
+      ],
+    )?;
+
+    env.call_method(
+      &icon,
+      jni_str!("draw"),
+      jni_sig!((android.graphics.Canvas) -> void),
+      &[JValue::Object(&canvas)],
+    )?;
+
+    let num_pixels = (width * height) as usize;
+    let pixels_array = JIntArray::new(env, num_pixels)?;
+
+    env.call_method(
+      &bitmap,
+      jni_str!("getPixels"),
+      jni_sig!(([jint], jint, jint, jint, jint, jint, jint) -> void),
+      &[
+        JValue::Object(&pixels_array),
+        JValue::Int(0),
+        JValue::Int(width),
+        JValue::Int(0),
+        JValue::Int(0),
+        JValue::Int(width),
+        JValue::Int(height),
+      ],
+    )?;
+
+    let mut packed_argb = Vec::<i32>::with_capacity(num_pixels);
+    pixels_array.get_region(env, 0, &mut packed_argb)?;
+
+    let rgba = packed_argb
+      .iter()
+      .flat_map(|int| {
+        let [a, r, g, b] = int.to_le_bytes();
+
+        [r, g, b, a]
+      })
+      .collect::<Vec<_>>();
+
+    let icon = image::Handle::from_rgba(width as u32, height as u32, rgba);
+
+    apps_rust.push(InstalledApp::new(
+      android_app.clone(),
+      label,
+      package_name,
+      icon,
+    ));
   }
 
   Ok(apps_rust)

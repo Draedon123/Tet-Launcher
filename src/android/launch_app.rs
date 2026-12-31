@@ -5,13 +5,14 @@ use jni::{
   strings::JNIString,
 };
 
-use crate::{android::common::run_on_main_thread, log_info};
+use crate::{android::common::run_on_main_thread, log_error, log_info};
 
 pub fn launch_app(android_app: &AndroidApp, package_name: &str) {
-  run_on_main_thread(android_app, |env| {
+  if let Err(error) = run_on_main_thread(android_app, |env| {
     _launch_app(android_app, env, package_name)
-  })
-  .unwrap()
+  }) {
+    log_error!("Failed to launch {package_name}: {error}");
+  };
 }
 
 fn _launch_app(

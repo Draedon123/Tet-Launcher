@@ -23,6 +23,7 @@ strip = true
 android_logger = "0.15.1"
 iced = { git = "https://github.com/Draedon123/iced", branch = "android-patches", features = [
   "x11",
+  "image",
 ] }
 iced_android = { git = "https://github.com/Draedon123/iced_android", branch = "android-patches" }
 jni = "0.22.5"
