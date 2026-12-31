@@ -1,4 +1,7 @@
-use iced::{Element, widget::column};
+use iced::{
+  Element,
+  widget::{column, scrollable},
+};
 
 use crate::{
   android::get_installed_apps,
@@ -16,6 +19,6 @@ impl AppList {
     Self { apps }
   }
   pub fn view(&self) -> impl Into<Element<'_, Message>> {
-    column(self.apps.iter().map(|app| app.view().into()))
+    scrollable(column(self.apps.iter().map(|app| app.view().into())))
   }
 }
