@@ -1,15 +1,42 @@
-use iced::{Element, widget::text};
+use iced::{
+  Element,
+  widget::{button, text},
+};
+use iced_android::AndroidApp;
+
+use crate::android::launch_app;
 
 #[derive(Debug, Clone)]
 pub struct InstalledApp {
   pub label: String,
   pub package_name: String,
+
+  app: AndroidApp,
 }
 
-pub enum Message {}
+#[derive(Debug, Clone)]
+pub enum InstalledAppMessage {
+  Launch,
+}
 
 impl InstalledApp {
-  pub fn view(&self) -> impl Into<Element<'_, Message>> {
-    text(&self.label).size(50).line_height(1.5)
+  pub fn new(app: AndroidApp, label: String, package_name: String) -> Self {
+    Self {
+      label,
+      package_name,
+      app,
+    }
+  }
+
+  pub fn view(&self) -> Element<'_, InstalledAppMessage> {
+    button(text(&self.label).size(50).line_height(1.5))
+      .on_press(InstalledAppMessage::Launch)
+      .into()
+  }
+
+  pub fn update(&self, message: InstalledAppMessage) {
+    match message {
+      InstalledAppMessage::Launch => launch_app(&self.app, &self.package_name),
+    };
   }
 }

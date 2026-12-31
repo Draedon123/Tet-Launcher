@@ -4,10 +4,10 @@ use jni::{
   objects::{JObject, JString},
 };
 
-use crate::{android::run_on_main_thread, installed_app::InstalledApp};
+use crate::{android::common::run_on_main_thread, installed_app::InstalledApp};
 
 pub fn get_installed_apps(android_app: &AndroidApp) -> Vec<InstalledApp> {
-  run_on_main_thread(android_app, _get_installed_apps).unwrap()
+  run_on_main_thread(android_app, |env| _get_installed_apps(android_app, env)).unwrap()
 }
 
 // TODO: rewrite in Java
@@ -18,7 +18,7 @@ fn _get_installed_apps(
   let activity =
     unsafe { JObject::from_raw(env, android_app.activity_as_ptr() as jni::sys::jobject) };
 
-  let pm = env
+  let package_manager = env
     .call_method(
       &activity,
       jni_str!("getPackageManager"),
@@ -54,7 +54,7 @@ fn _get_installed_apps(
 
   let apps_java = env
     .call_method(
-      &pm,
+      &package_manager,
       jni_str!("queryIntentActivities"),
       jni_sig!((android.content.Intent, jint) -> java.util.List),
       &[JValue::Object(&intent), JValue::Int(0)],
@@ -81,7 +81,7 @@ fn _get_installed_apps(
         &resolve_info,
         jni_str!("loadLabel"),
         jni_sig!((android.content.pm.PackageManager) -> java.lang.CharSequence),
-        &[JValue::Object(&pm)],
+        &[JValue::Object(&package_manager)],
       )?
       .into_object()?;
 
@@ -112,10 +112,7 @@ fn _get_installed_apps(
       .into_object()?;
     let package_name = JString::cast_local(env, package_name)?.try_to_string(env)?;
 
-    apps_rust.push(InstalledApp {
-      label,
-      package_name,
-    });
+    apps_rust.push(InstalledApp::new(android_app.clone(), label, package_name));
   }
 
   Ok(apps_rust)

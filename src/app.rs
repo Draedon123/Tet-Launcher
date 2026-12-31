@@ -1,6 +1,6 @@
 use iced::Element;
 
-use crate::{app_list::AppList, installed_app::Message};
+use crate::app_list::{AppList, AppListMessage};
 
 pub struct App {
   app_list: AppList,
@@ -13,9 +13,11 @@ impl App {
     Self { app_list }
   }
 
-  pub fn view(&self) -> impl Into<Element<'_, Message>> {
+  pub fn view(&self) -> Element<'_, AppListMessage> {
     self.app_list.view()
   }
 
-  pub fn update(&mut self, _message: Message) {}
+  pub fn update(&mut self, message: AppListMessage) {
+    self.app_list.update(message);
+  }
 }

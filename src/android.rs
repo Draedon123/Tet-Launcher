@@ -1,5 +1,6 @@
-pub use common::run_on_main_thread;
 pub use get_installed_apps::get_installed_apps;
+pub use launch_app::launch_app;
 
-mod common;
+pub mod common;
 mod get_installed_apps;
+mod launch_app;
