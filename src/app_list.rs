@@ -14,7 +14,7 @@ pub struct AppList {
 
 impl AppList {
   pub fn new(app: &iced_android::AndroidApp) -> Self {
-    let mut apps = get_installed_apps(app).unwrap();
+    let mut apps = get_installed_apps(app);
 
     apps.sort_by(|a, b| a.label.cmp(&b.label));
 
