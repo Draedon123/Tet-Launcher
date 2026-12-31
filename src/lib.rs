@@ -23,7 +23,7 @@ fn android_main(app: iced_android::AndroidApp) {
 }
 
 pub fn run(app: iced_android::AndroidApp) -> iced::Result {
-  let mut app = iced::application(move || App::new(&app), App::update, App::view)
+  let mut app = iced::application(move || App::new(app.clone()), App::update, App::view)
     .default_font(iced_android::DEFAULT_FONT)
     .window(window::Settings {
       transparent: true,

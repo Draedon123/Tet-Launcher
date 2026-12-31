@@ -1,5 +1,5 @@
 use iced::{
-  Element,
+  Element, Length,
   widget::{column, scrollable},
 };
 
@@ -35,6 +35,8 @@ impl AppList {
         .map(|message| AppListMessage::InstalledApp(app.package_name.clone(), message))
     })))
     .spacing(10)
+    .width(Length::Fill)
+    .height(Length::Fill)
     .into()
   }
 

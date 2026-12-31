@@ -182,8 +182,33 @@ fn _get_window_size(
         }),
     );
 
+  let resources = env
+    .call_method(
+      &activity,
+      jni_str!("getResources"),
+      jni_sig!(() -> android.content.res.Resources),
+      &[],
+    )?
+    .into_object()?;
+
+  let display_metrics = env
+    .call_method(
+      &resources,
+      jni_str!("getDisplayMetrics"),
+      jni_sig!(() -> android.util.DisplayMetrics),
+      &[],
+    )?
+    .into_object()?;
+
+  let density = env
+    .get_field(&display_metrics, jni_str!("density"), jni_sig!(jfloat))?
+    .into_float()?;
+
   Ok(iced::Rectangle::new(
-    iced::Point::new(left as f32, top as f32),
-    iced::Size::new((right - left) as f32, (bottom - top) as f32),
+    iced::Point::new(left as f32 / density, top as f32 / density),
+    iced::Size::new(
+      (right - left) as f32 / density,
+      (bottom - top) as f32 / density,
+    ),
   ))
 }
