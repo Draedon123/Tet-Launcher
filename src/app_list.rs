@@ -1,3 +1,5 @@
+use std::time::Instant;
+
 use iced::{
   Element, Length,
   widget::{column, scrollable},
@@ -21,7 +23,12 @@ pub enum AppListMessage {
 impl AppList {
   pub fn new(app: &iced_android::AndroidApp) -> Self {
     log_info!("Creating AppList");
+    let start = Instant::now();
     let mut apps = get_installed_apps(app);
+    let end = Instant::now();
+
+    let elapsed_ms = (end - start).as_secs_f32() * 1000.0;
+    log_info!("Took {elapsed_ms:.2}ms to fetch all installed apps");
 
     apps.sort_by_key(|app| app.label.to_lowercase());
 
