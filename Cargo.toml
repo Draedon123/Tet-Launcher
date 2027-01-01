@@ -26,8 +26,12 @@ iced = { git = "https://github.com/Draedon123/iced", branch = "android-patches",
   "image",
 ] }
 iced_android = { git = "https://github.com/Draedon123/iced_android", branch = "android-patches" }
+# iced_android = { path = "../iced_android" }
 jni = "0.22.5"
 log = "0.4.35"
+
+[build-dependencies]
+build-print = "1.0.1"
 
 [patch.crates-io]
 android-activity = { git = "https://github.com/Santuzius/android-activity", tag = "iced_android-v0.1.2" }

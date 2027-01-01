@@ -1,3 +1,7 @@
+// JNI VS JAVA BENCHMARKS
+// JNI: ~900ms
+// JAVA: ~880ms
+
 use iced::widget::image;
 use iced_android::AndroidApp;
 use jni::{
@@ -10,21 +14,24 @@ use crate::{
 };
 
 pub fn get_installed_apps(android_app: &AndroidApp) -> Vec<InstalledApp> {
-  run_on_main_thread(android_app, |env| _get_installed_apps(android_app, env)).unwrap_or_else(
-    |error| {
-      log_error!("Error while fetching installed apps: {error}");
+  run_on_main_thread(android_app, |env| match option_env!("JAVA_IMPL") {
+    Some("jni") => _get_installed_apps_jni(android_app, env),
+    Some("java") | None => _get_installed_apps_java(android_app, env),
+    // see build.rs
+    _ => unreachable!(),
+  })
+  .unwrap_or_else(|error| {
+    log_error!("Error while fetching installed apps: {error}");
 
-      Vec::new()
-    },
-  )
+    Vec::new()
+  })
 }
 
-// TODO: rewrite in Java
-fn _get_installed_apps(
+fn _get_installed_apps_jni(
   android_app: &AndroidApp,
   env: &mut Env,
 ) -> jni::errors::Result<Vec<InstalledApp>> {
-  log_info!("Fetching installed apps");
+  log_info!("Fetching installed apps via jni");
 
   let activity =
     unsafe { JObject::from_raw(env, android_app.activity_as_ptr() as jni::sys::jobject) };
@@ -231,6 +238,96 @@ fn _get_installed_apps(
 
     assert_eq!(rgba.len(), 4 * num_pixels);
     let icon = image::Handle::from_rgba(width as u32, height as u32, rgba);
+
+    apps_rust.push(InstalledApp::new(
+      android_app.clone(),
+      label,
+      package_name,
+      icon,
+    ));
+  }
+
+  Ok(apps_rust)
+}
+
+fn _get_installed_apps_java(
+  android_app: &AndroidApp,
+  env: &mut Env,
+) -> jni::errors::Result<Vec<InstalledApp>> {
+  log_info!("Fetching installed apps via Java");
+
+  let activity =
+    unsafe { JObject::from_raw(env, android_app.activity_as_ptr() as jni::sys::jobject) };
+
+  let apps_java = env
+    .call_method(
+      &activity,
+      jni_str!("getAllInstalledApps"),
+      jni_sig!(() -> java.util.List),
+      &[],
+    )?
+    .into_object()?;
+
+  let num_apps = env
+    .call_method(&apps_java, jni_str!("size"), jni_sig!(() -> jint), &[])?
+    .into_int()?;
+
+  log_info!("Found {} launchable apps", num_apps);
+
+  let mut apps_rust = Vec::<InstalledApp>::with_capacity(num_apps as usize);
+
+  for i in 0..num_apps {
+    let app = env
+      .call_method(
+        &apps_java,
+        jni_str!("get"),
+        jni_sig!((jint) -> java.lang.Object),
+        &[JValue::Int(i)],
+      )?
+      .into_object()?;
+
+    let label = env
+      .get_field(&app, jni_str!("label"), jni_sig!(java.lang.String))?
+      .into_object()?;
+
+    let label = JString::cast_local(env, label)?.try_to_string(env)?;
+
+    let package_name = env
+      .get_field(&app, jni_str!("packageName"), jni_sig!(java.lang.String))?
+      .into_object()?;
+
+    let package_name = JString::cast_local(env, package_name)?.try_to_string(env)?;
+
+    let icon_width = env
+      .get_field(&app, jni_str!("iconWidth"), jni_sig!(jint))?
+      .into_int()?;
+
+    let icon_height = env
+      .get_field(&app, jni_str!("iconHeight"), jni_sig!(jint))?
+      .into_int()?;
+
+    let icon_bytes_argb = env
+      .get_field(&app, jni_str!("iconBytesARGB"), jni_sig!([int]))?
+      .into_object()?;
+
+    let icon_bytes_argb = JIntArray::cast_local(env, icon_bytes_argb)?;
+
+    let num_pixels = (icon_width * icon_height) as usize;
+
+    let mut packed_argb = vec![0i32; num_pixels];
+    icon_bytes_argb.get_region(env, 0, &mut packed_argb)?;
+
+    let rgba = packed_argb
+      .iter()
+      .flat_map(|int| {
+        let [a, r, g, b] = int.to_be_bytes();
+
+        [r, g, b, a]
+      })
+      .collect::<Vec<_>>();
+
+    assert_eq!(rgba.len(), 4 * num_pixels);
+    let icon = image::Handle::from_rgba(icon_width as u32, icon_height as u32, rgba);
 
     apps_rust.push(InstalledApp::new(
       android_app.clone(),
